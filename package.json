@@ -1,6 +1,6 @@
 {
   "name": "@zw008/ai-guardian",
-  "version": "0.14.2",
+  "version": "0.14.3",
   "description": "Governed local-LLM observability: model policy, prompt scanner, capture proxy, 21 tools.",
   "private": true,
   "license": "MIT",

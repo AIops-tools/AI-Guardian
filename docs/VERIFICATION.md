@@ -380,5 +380,22 @@ evidence; it does not add live LLM-platform or production validation.
 
 The full locked and latest-allowed-dependency CI suites, Ruff, Bandit (zero
 Medium+), builds and outside-checkout wheel protocol checks also passed after
-the correction. This remains an Unreleased source change; this CI rollout does
-not publish a new product version.
+the correction. Release 0.14.3 includes this initialization compatibility fix
+and the layered CI/release checks. After the version bump and installer
+correction, both the locked and latest-allowed-dependency full suites passed
+422 tests, Ruff and Bandit (zero Medium+). Each built wheel was installed
+outside the checkout; all 49 Python source files matched, and all 31 protocol
+outcome tests passed. The latest lane used Python 3.13, Typer 0.30.1 and MCP
+2.4.1. Channel acceptance is recorded separately from this local CLI evidence.
+The vendored governance implementation is unchanged.
+
+
+## Skill installer distribution (2026-12-27)
+
+Release review found that the skill frontmatter used `ai-guardian` as its
+automatic installer package, while this project publishes `ai-guardian-aiops`.
+The documented CLI command and MCP manifests already used the latter. A
+regression comparing the frontmatter installer with project metadata failed
+before the correction. The installer now selects this project's distribution;
+the skill ID and CLI names remain `ai-guardian`. This is packaging metadata,
+with no change to authorization, audit, budgets, risk labels or undo.

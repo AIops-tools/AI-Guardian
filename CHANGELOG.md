@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.14.3 — 2026-12-27
 
 - Fix runtime selection in the initialization wizard with newer Typer releases,
   retaining invalid-choice retry and all existing runtime defaults.
-
+- Correct the skill installer distribution to `ai-guardian-aiops`, matching the
+  documented CLI installation and the MCP package pin.
 - Add layered PR/push CI, weekly full/compatibility runs, and full release checks with verified wheel artifacts.
 
 ## v0.14.2 — 2026-12-27
