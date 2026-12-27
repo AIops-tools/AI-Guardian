@@ -330,6 +330,10 @@ class _DiesMidStream(BaseHTTPRequestHandler):
         pass
 
     def do_POST(self):  # noqa: N802
+        # Consume the request before closing: on Linux an unread POST body can
+        # reset the socket and discard the first response chunk. We need a
+        # delivered chunk followed by EOF before its chunked terminator.
+        self.rfile.read(int(self.headers.get("Content-Length", "0")))
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson")
         self.send_header("Transfer-Encoding", "chunked")
@@ -340,7 +344,7 @@ class _DiesMidStream(BaseHTTPRequestHandler):
         self.wfile.write(b"\r\n")
         self.wfile.flush()
         self.close_connection = True
-        self.connection.close()   # die without the terminator
+        # Let the handler close normally, without sending a chunk terminator.
 
 
 def test_a_mid_stream_upstream_failure_does_not_splice_a_second_response():

@@ -380,7 +380,7 @@ evidence; it does not add live LLM-platform or production validation.
 
 The full locked and latest-allowed-dependency CI suites, Ruff, Bandit (zero
 Medium+), builds and outside-checkout wheel protocol checks also passed after
-the correction. Release 0.14.3 includes this initialization compatibility fix
+the correction. Release 0.14.4 includes this initialization compatibility fix
 and the layered CI/release checks. After the version bump and installer
 correction, both the locked and latest-allowed-dependency full suites passed
 422 tests, Ruff and Bandit (zero Medium+). Each built wheel was installed
@@ -399,3 +399,27 @@ regression comparing the frontmatter installer with project metadata failed
 before the correction. The installer now selects this project's distribution;
 the skill ID and CLI names remain `ai-guardian`. This is packaging metadata,
 with no change to authorization, audit, budgets, risk labels or undo.
+
+
+## Linux truncated-stream fixture and blocked candidate (2026-12-27)
+
+The [0.14.3 release workflow](https://github.com/AIops-tools/AI-Guardian/actions/runs/52091570733)
+passed the latest-dependency lane but the locked Python 3.11 lane reported
+421 passed and one failure: the client received headers without the first
+chunk in `test_a_mid_stream_upstream_failure_does_not_splice_a_second_response`.
+The proxy logged a connection reset from the test upstream. PyPI upload was
+skipped and Registry publication was blocked; the 0.14.3 tag is retained.
+
+The test upstream had closed a connection with an unread POST body. It now
+consumes the body and lets the HTTP handler close after flushing its first
+chunk, still omitting the chunked terminator. Assertions still require the
+first chunk, exactly one status line, no spliced 502 and a truncated stream.
+Only the fixture changes; proxy and governance runtime code are unchanged.
+The corrected release candidate is 0.14.4.
+
+The corrected candidate passed the locked Python 3.11 full suite (422 tests),
+Ruff, Bandit (zero Medium+) and fresh outside-checkout wheel checks. The
+truncated-stream test passed 20 consecutive isolated invocations. In throwaway
+source copies, reintroducing either a spliced second response or a false clean
+terminator caused this test to fail, while the unmodified implementation
+passed. These are fixture/protocol checks, not new live Ollama validation.

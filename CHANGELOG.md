@@ -1,12 +1,22 @@
 # Changelog
 
-## v0.14.3 — 2026-12-27
+## v0.14.4 — 2026-12-27
 
 - Fix runtime selection in the initialization wizard with newer Typer releases,
   retaining invalid-choice retry and all existing runtime defaults.
 - Correct the skill installer distribution to `ai-guardian-aiops`, matching the
   documented CLI installation and the MCP package pin.
 - Add layered PR/push CI, weekly full/compatibility runs, and full release checks with verified wheel artifacts.
+- Make the truncated-stream test server consume its POST body before closing,
+  so Linux preserves the first response chunk while the missing terminator
+  still exercises the existing proxy failure contract. No proxy runtime change.
+
+## v0.14.3 — publication blocked, 2026-12-27
+
+- The locked Python 3.11 release lane failed the truncated-stream fixture test;
+  PyPI publication was skipped and MCP Registry publication was blocked.
+- No PyPI, skill or bundle artifact was published for this version. The tag and
+  failed run remain as evidence; the corrected candidate is 0.14.4.
 
 ## v0.14.2 — 2026-12-27
 
