@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fix runtime selection in the initialization wizard with newer Typer releases,
+  retaining invalid-choice retry and all existing runtime defaults.
+
 - Add layered PR/push CI, weekly full/compatibility runs, and full release checks with verified wheel artifacts.
 
 ## v0.14.2 — 2026-12-27

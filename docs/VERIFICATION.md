@@ -361,3 +361,24 @@ and all five root gates passed. Fresh outside-checkout wheel installation with
 site-packages imports and the resolved MCP SDK passed the outcome suite;
 additional declared-return-schema regressions passed in source and installed
 environments. This is local protocol evidence, not new live platform testing.
+## CLI dependency compatibility (2026-12-27)
+
+The latest-allowed-dependency CI lane reproduced nine initialization failures
+with Typer 0.30.1 and Click 8.5.1 on Python 3.13. The first runtime prompt passed
+an external `click.Choice` into Typer's coercion layer, which raised an assertion.
+[Typer's 0.26 release notes](https://typer.tiangolo.com/release-notes/) document
+vendored Click and the removal of support for external Click-specific types.
+
+Runtime selection now supplies a standard Python `StrEnum` built from the same
+runtime registry. An added end-to-end regression submits an invalid runtime,
+then a valid choice, and checks the written target and default port. It failed
+before the change in the reproduced dependency environment; all ten wizard
+tests passed afterward. Existing defaults, optional encrypted token storage,
+model policy fields and doctor behavior remain covered. This is isolated CLI
+evidence; it does not add live LLM-platform or production validation.
+
+
+The full locked and latest-allowed-dependency CI suites, Ruff, Bandit (zero
+Medium+), builds and outside-checkout wheel protocol checks also passed after
+the correction. This remains an Unreleased source change; this CI rollout does
+not publish a new product version.

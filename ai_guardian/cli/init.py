@@ -10,8 +10,8 @@ a bearer/API token is stored *encrypted* if supplied.
 from __future__ import annotations
 
 import getpass
+from enum import StrEnum
 
-import click
 import typer
 import yaml
 
@@ -38,9 +38,9 @@ def init_cmd() -> None:
         "config.yaml. Local runtimes usually need no token.\n"
     )
 
-    runtime = typer.prompt(
-        "Runtime", default="ollama", type=click.Choice(list(RUNTIMES))
-    ).strip()
+    # Native Python types work with both older and vendored-Click Typer releases.
+    runtime_type = StrEnum("RuntimeChoice", {name: name for name in RUNTIMES})
+    runtime = typer.prompt("Runtime", default="ollama", type=runtime_type).strip()
     spec = get_runtime(runtime)
     console.print(f"[dim]  {spec.description}[/]")
 

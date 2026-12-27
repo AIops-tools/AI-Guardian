@@ -86,6 +86,16 @@ def test_custom_endpoint_and_https(isolated_home):
     ]
 
 
+def test_invalid_runtime_is_rejected_then_a_valid_choice_completes(isolated_home):
+    answers = ["not-a-runtime", "vllm", "edge", "", "", "n", "n", "", "", "n"]
+    result = _run_init(answers)
+    assert result.exit_code == 0, result.output
+    assert "Error:" in result.output
+    raw = yaml.safe_load((isolated_home / "config.yaml").read_text("utf-8"))
+    assert raw["targets"][0]["runtime"] == "vllm"
+    assert raw["targets"][0]["port"] == 8000
+
+
 def test_llamacpp_runtime_defaults_to_its_port(isolated_home):
     # Pick the llama.cpp runtime; accepting the port default must yield 8080.
     answers = ["llamacpp", "edge-gguf", "", "", "n", "n", "", "", "n"]
