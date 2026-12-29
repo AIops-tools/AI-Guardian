@@ -9,6 +9,7 @@ import sqlite3
 import sys
 
 import pytest
+from click import unstyle
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 from typer.testing import CliRunner
@@ -82,12 +83,22 @@ def test_cli_scan_rejects_conflicting_sources_without_echo(home):
         assert SENTINEL not in json.dumps(rows(home))
 
 
-def test_cli_scan_requires_an_explicit_source(home):
+@pytest.mark.parametrize("color", [False, True])
+def test_cli_scan_requires_an_explicit_source(home, monkeypatch, color):
     from ai_guardian.cli import app
+    from ai_guardian.ops import observe
 
-    result = CliRunner().invoke(app, ["guard", "scan"])
-    assert result.exit_code != 0
-    assert "--stdin" in result.output
+    def unexpected(text):
+        raise AssertionError("missing input must fail before scanning")
+
+    monkeypatch.setattr(observe, "scan_prompt", unexpected)
+    if color:
+        monkeypatch.setenv("FORCE_COLOR", "1")
+    else:
+        monkeypatch.delenv("FORCE_COLOR", raising=False)
+    result = CliRunner().invoke(app, ["guard", "scan"], color=color)
+    assert result.exit_code == 2
+    assert "Provide text or --stdin." in unstyle(result.output)
 
 
 def test_cli_scan_stdin_accepts_a_known_empty_text(home):
