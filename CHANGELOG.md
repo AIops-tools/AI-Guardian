@@ -1,12 +1,21 @@
 # Changelog
 
-## v0.14.5 — 2026-12-29
+## v0.14.6 — 2026-12-29
 
 - Add bounded `secret set --stdin` input, retain hidden prompts and legacy `--value` compatibility, and warn about command-line exposure on stderr. Reject invalid or conflicting stdin before unlocking the credential store.
 - Default current setup examples to TLS certificate verification and clarify encrypted-store scope and legacy plaintext cleanup.
 - Clarify current audit persistence boundaries and retain historical verification evidence.
 - Correct stale proxy-roadmap text to describe the existing opt-in capture proxy and its bypass boundary.
 - Add bounded `guard scan --stdin` input and declare scan/prompt/chat content sensitive on the existing CLI/MCP audit path, including pending write intents. Existing historical audit rows are not rewritten.
+- Normalize terminal formatting before checking the complete missing-input error; verify exit 2, no scanner call, and both color modes. No scanner or governance runtime change.
+
+## v0.14.5 — publication blocked, 2026-12-29
+
+- Both Linux release lanes blocked on a missing-input error-text assertion;
+  PyPI upload was skipped and Registry publication was blocked. The tag and
+  failed run remain as evidence; no PyPI, skill or bundle was published.
+- The corrected candidate is 0.14.6. Runtime and governance source are unchanged
+  between these two candidates.
 
 ## v0.14.4 — 2026-12-27
 

@@ -454,3 +454,28 @@ wheel matched all Python source hashes and passed the MCP outcome tests.
 All 35 tool suites and all five handbook gates passed for this batch.
 A separate Python 3.13 snapshot also passed the full suite and fresh-wheel
 checks with newly resolved latest allowed dependencies.
+
+
+## Linux CLI presentation check and blocked candidate — 2026-12-29
+
+The [0.14.5 release](https://github.com/AIops-tools/AI-Guardian/actions/runs/52520632828)
+was blocked in both Linux lanes by the new missing-input error-text assertion
+(449 passed, one failed). Output contained terminal formatting. Ruff, Bandit,
+build and the outside-checkout wheel checks passed, but the failed full suite
+prevented PyPI upload and Registry publication. No skill or bundle was published
+for this candidate; the immutable tag and failed run are retained.
+
+The regression now removes terminal formatting before checking the complete
+`Provide text or --stdin.` message. It requires exit 2, proves the scanner is
+not invoked, and exercises both color modes. Separate full Linux runs on the
+[test-fix commit](https://github.com/AIops-tools/AI-Guardian/commit/4810b346a175d02b9bfef8348b283020d1bd89be)
+passed with [locked dependencies](https://github.com/AIops-tools/AI-Guardian/actions/runs/52522198034)
+and [latest allowed dependencies](https://github.com/AIops-tools/AI-Guardian/actions/runs/52522205631).
+The corrected release candidate is 0.14.6; scanner, CLI and vendored governance
+runtime source are unchanged from the blocked 0.14.5 candidate.
+
+Corrected candidate 0.14.6 validation after the bump: all 35 locked full
+suites, Ruff, Bandit (zero Medium+) and all five root gates passed again.
+AI-Guardian passed 451 tests. A separate Python 3.13 latest-allowed-dependency
+full snapshot and fresh-wheel check also passed for this exact version.
+These are isolated test/protocol checks and add no live LLM-platform evidence.
