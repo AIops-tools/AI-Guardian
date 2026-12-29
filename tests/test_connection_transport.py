@@ -72,14 +72,16 @@ def test_json_body_decoded():
     assert conn.get("/api/version") == {"version": "0.5.0"}
 
 
-def test_empty_content_returns_empty_dict():
+def test_empty_content_raises():
     conn = _conn(_Resp(200, content=b""))
-    assert conn.get("/api/version") == {}
+    with pytest.raises(OllamaApiError):
+        conn.get("/api/version")
 
 
-def test_undecodable_json_returns_empty_dict():
+def test_undecodable_json_raises():
     conn = _conn(_Resp(200, content=b"<<garbage>>", raise_json=True))
-    assert conn.post("/api/pull", json={"model": "m"}) == {}
+    with pytest.raises(httpx.RemoteProtocolError):
+        conn.post("/api/pull", json={"model": "m"})
 
 
 def test_post_and_delete_pass_json_through():

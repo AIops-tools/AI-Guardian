@@ -93,12 +93,28 @@ class OllamaConnection:
                 _teaching_message(resp.status_code, path, resp.text, label),
                 status_code=resp.status_code, path=path,
             )
-        if not resp.content:
+        read = method.upper() == "GET" or path in (
+            "/api/show", "/api/chat", "/api/generate", "/v1/chat/completions",
+        )
+        if not resp.content and not read:
             return {}
         try:
-            return resp.json()
-        except ValueError:
-            return {}
+            data = resp.json() if resp.content else None
+        except (ValueError, RecursionError):
+            if not read:
+                raise httpx.RemoteProtocolError(
+                    "Invalid write response. Verify the operation before retrying."
+                ) from None
+            raise OllamaApiError(
+                "Invalid JSON response. Check the API endpoint and any proxy or login page.",
+                status_code=resp.status_code, path=path,
+            ) from None
+        if data is None and read:
+            raise OllamaApiError(
+                "Expected JSON data, received an empty or null response.",
+                status_code=resp.status_code, path=path,
+            )
+        return data
 
     def get(self, path: str, **kwargs: Any) -> Any:
         return self.request("GET", path, **kwargs)

@@ -11,7 +11,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "ai-guardian-aiops==0.14.6",
+        "ai-guardian-aiops==0.14.7",
         "ai-guardian-mcp"
       ]
     }

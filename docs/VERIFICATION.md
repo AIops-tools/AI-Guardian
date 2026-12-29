@@ -1,5 +1,13 @@
 # Live verification — ai-guardian
 
+## Response integrity — v0.14.7 (2026-12-29)
+
+Reject empty, null or undecodable JSON reads with an explicit API error. Keep legitimate empty write acknowledgements. Route malformed nonempty write responses through the existing uncertain-outcome path. Treat show and inference POSTs as data requests. Preserve empty delete acknowledgements.
+
+Local regressions in `tests/test_response_integrity.py` exercise HTTPX response decoding with a mock transport. No new live deployment verification is claimed. These checks cover the tested paths and do not validate every upstream response schema.
+
+References include [HTTP 204 semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.5), [JSON syntax](https://www.rfc-editor.org/rfc/rfc8259.html#section-2). The decision to require data for a JSON read is a client contract.
+
 ## Local proxy regression (2026-11-08)
 
 On a macOS host with a system HTTP proxy, the loopback proxy tests returned
