@@ -8,6 +8,7 @@ from typing import Annotated
 import typer
 
 from ai_guardian.cli._common import TargetOption, audited, cli_errors, console, get_connection
+from ai_guardian.cli._input import read_stdin_text
 
 guard_app = typer.Typer(
     name="guard",
@@ -40,13 +41,27 @@ def guard_provenance(target: TargetOption = None) -> None:
 
 @guard_app.command("scan")
 @cli_errors
-@audited
+@audited(sensitive_params=["text"])
 def guard_scan(
-    text: Annotated[str, typer.Argument(help="Text to scan for secrets/PII/jailbreak")],
+    text: Annotated[
+        str | None, typer.Argument(help="Text to scan; prefer --stdin if sensitive")
+    ] = None,
+    stdin: Annotated[bool, typer.Option("--stdin", help="Read exact scan text from stdin")] = False,
 ) -> None:
-    """Scan a piece of text (deterministic; no model call)."""
+    """Scan text without a model call; stdin preserves whitespace and newlines."""
     from ai_guardian.ops import observe as ops
 
+    if stdin and text is not None:
+        raise typer.BadParameter("Text arguments cannot be combined with --stdin.")
+    if stdin:
+        text = read_stdin_text()
+    elif text is None:
+        raise typer.BadParameter("Provide text or --stdin.")
+    else:
+        typer.echo(
+            "Warning: text arguments may appear in shell history or process listings. "
+            "Use --stdin for sensitive content.", err=True,
+        )
     console.print_json(json.dumps(ops.scan_prompt(text)))
 
 

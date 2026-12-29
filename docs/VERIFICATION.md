@@ -423,3 +423,34 @@ truncated-stream test passed 20 consecutive isolated invocations. In throwaway
 source copies, reintroducing either a spliced second response or a false clean
 terminator caused this test to fail, while the unmodified implementation
 passed. These are fixture/protocol checks, not new live Ollama validation.
+
+
+## CLI input and current documentation — 2026-12-29
+
+The new `test_cli_secure_inputs.py` contract covers encrypted stdin storage,
+hidden-prompt compatibility, legacy argv warnings on stderr, whitespace and
+line-ending handling, bounded reads, and failure before password resolution
+or storage for invalid inputs. These use synthetic credentials and isolated
+stores; they add no live platform acceptance or production fault evidence.
+The original credential path failed the new regressions before the correction.
+
+`test_scan_input_privacy.py` checks CLI scan input and the existing audit
+redactor declarations on `scan_prompt`, `guarded_generate` and `observe_chat`.
+Synthetic ok/error/unknown operations verify a single invocation and redacted
+pending/final parameters. An actual MCP stdio session exercises the pure
+scanner without a model or network call. The pre-fix source failed these
+privacy regressions. Older audit rows and archives are not rewritten; their
+retention and review remain the operator's responsibility.
+
+Current installation examples and capability claims were reviewed separately
+from historical verification records. Vendored governance source, platform
+operations, authorization, risk levels, budgets and undo design are unchanged.
+Full release validation and actual channel acceptance are recorded separately.
+
+Release-candidate validation after the 0.14.5 bump: the locked full
+suite passed (450 collected cases), Ruff passed, and Bandit reported zero
+Medium-or-higher findings. A fresh outside-checkout installation of the built
+wheel matched all Python source hashes and passed the MCP outcome tests.
+All 35 tool suites and all five handbook gates passed for this batch.
+A separate Python 3.13 snapshot also passed the full suite and fresh-wheel
+checks with newly resolved latest allowed dependencies.

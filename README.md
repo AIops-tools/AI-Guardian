@@ -198,7 +198,7 @@ uv tool install ai-guardian-aiops          # or: pipx install ai-guardian-aiops
 ai-guardian doctor                   # Ollama reachability + policy summary (works zero-config)
 ai-guardian overview                 # models installed/running, shadow count, usage stats
 ai-guardian model list               # installed models with allow/deny verdicts
-ai-guardian guard scan "my key is AKIAIOSFODNN7EXAMPLE"   # deterministic scan → risk band
+ai-guardian guard scan --stdin < /protected/path/prompt.txt   # deterministic scan → risk band
 ```
 
 > **The command and the package have different names.** The CLI, the skill and
@@ -250,9 +250,9 @@ harness. It records; it does not authorize (see above).
   llama.cpp / LM Studio / local single-node vLLM — single-endpoint local-LLM
   observability + content governance. Not GPU inference-cluster ops
   (→ inference-aiops).
-- **v0.1** = passive inventory/state auditing **plus opt-in route-through content
-  governance**. A **transparent capture proxy** for other clients' traffic is
-  **v0.2 roadmap**, not v0.1.
+- Includes passive inventory/state auditing, opt-in route-through content
+  governance and `proxy serve`. Proxy coverage requires clients to use its
+  endpoint; direct access to the runtime bypasses it.
 - **IGEL AI Armor interop** is **doc-level** positioning today (complementary
   roles), not a wired integration.
 - **Validation status** — the scanner, policy, and risk-band are pure
@@ -266,5 +266,36 @@ harness. It records; it does not authorize (see above).
 
 ## Missing a capability?
 
-Want a passive capture proxy, another scanner signature, a richer policy model, or
+Want another scanner signature, a richer policy model, another proxy dialect, or
 an AI Armor hook? **Open an issue or PR — feedback and contributions welcome.**
+
+## Sensitive credential input
+
+`ai-guardian secret set <target>` keeps the existing hidden terminal prompt.
+For automation, provide the credential through redirected standard input:
+
+```bash
+ai-guardian secret set primary --stdin < /protected/path/credential.txt
+```
+
+Inject `AI_GUARDIAN_AIOPS_MASTER_PASSWORD` through your existing runtime secret mechanism when
+running noninteractively; stdin carries the target credential, not the master
+password. Input is bounded to 65,536 characters and removes exactly one final
+LF or CRLF, preserving all other whitespace. Protect and manage any source
+file separately. `--value` remains compatible but warns on stderr because a
+command-line value can appear in shell history or process listings.
+
+The store encrypts `secrets.enc`; this does not erase legacy `.env`/`.env.migrated`,
+client-configuration files, backups, or other plaintext copies. Review and
+remove those copies under your own retention procedure after verification.
+
+### Scanning sensitive text
+
+Use `ai-guardian guard scan --stdin` with redirected text, instead of placing
+prompt content in command-line arguments. This path does not trim decoded whitespace
+or final newlines and accepts up to 1,048,576 characters; explicitly empty
+input is a valid scan. Python text-stream decoding can normalize source line
+endings. An explicit text argument remains supported with a
+stderr warning. JSON results remain on stdout. New audit rows redact CLI
+`text` and MCP `text`/`prompt`/`messages` through the existing sensitive-parameter
+mechanism. Older audit rows and archives are not rewritten by this release.

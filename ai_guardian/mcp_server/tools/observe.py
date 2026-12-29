@@ -14,7 +14,7 @@ from ai_guardian.ops import observe as ops
 
 
 @mcp.tool()
-@governed_tool(risk_level="low")
+@governed_tool(risk_level="low", sensitive_params=["text"])
 @tool_errors("dict")
 def scan_prompt(text: str) -> dict:
     """[READ] Pure content scan of a text for secrets / PII / code / jailbreak.
@@ -66,7 +66,7 @@ def anomaly_report(target: Optional[str] = None) -> dict:
 
 
 @mcp.tool()
-@governed_tool(risk_level="medium")
+@governed_tool(risk_level="medium", sensitive_params=["prompt"])
 @tool_errors("dict")
 def guarded_generate(
     model: str, prompt: str, agent: str = "unknown", user: str = "",
@@ -92,7 +92,7 @@ def guarded_generate(
 
 
 @mcp.tool()
-@governed_tool(risk_level="medium")
+@governed_tool(risk_level="medium", sensitive_params=["messages"])
 @tool_errors("dict")
 def observe_chat(
     model: str, messages: list[dict], agent: str = "unknown", user: str = "",
