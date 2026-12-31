@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.14.8 — 2026-12-31
+
+- Explain how to inject the master password at launch and protect process environments, legacy files and backups. Separate token-free loopback from an HTTPS endpoint with a bearer token.
+- Documentation and release metadata only. Runtime behavior and governance are unchanged.
+
 ## v0.14.7 — 2026-12-29
 
 - Reject empty, null or undecodable JSON reads with an explicit API error. Keep legitimate empty write acknowledgements.

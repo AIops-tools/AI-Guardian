@@ -217,7 +217,7 @@ Run as an MCP server (stdio) — the full 21-tool surface; the CLI is a convenie
 subset:
 
 ```bash
-export AI_GUARDIAN_AIOPS_MASTER_PASSWORD=...   # only if a target has a stored token
+# Have your launcher inject AI_GUARDIAN_AIOPS_MASTER_PASSWORD before starting this process.
 ai-guardian mcp                                # or: ai-guardian-mcp
 ```
 
